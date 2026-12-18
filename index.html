@@ -4,10 +4,66 @@
   <meta charset="utf-8">
   <title>0</title>
 </head>
-<body style="background:#0000AA;color:#FFFFFF;font-family:'Courier New',monospace;padding:40px;margin:0;line-height:1.8">
-  <p>самый тяжёлый элемент, встречающийся в природе сам по себе, названный в честь седьмой планеты. пиши номер в таблице</p>
+<body style="background:#0000AA;color:#FFFFFF;font-family:'Courier New',monospace;margin:0">
+  <div id="screen"></div>
+
   <script>
-    setTimeout(() => location.href = '01.html', 50);
+    const screen = document.getElementById('screen');
+    let played = false;
+
+    function playMorse() {
+      if (played) return;
+      played = true;
+      const morse = ".- .-- - --- .-.";
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      let t = ctx.currentTime;
+      for (let ch of morse) {
+        if (ch === '.' || ch === '-') {
+          let dur = (ch === '.') ? 0.09 : 0.27;
+          let osc = ctx.createOscillator();
+          osc.type = 'square';
+          osc.frequency.value = 700;
+          osc.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + dur);
+          t += dur + 0.09;
+        } else {
+          t += 0.25;
+        }
+      }
+    }
+
+    function render() {
+      const h = location.hash;
+
+      if (h === '#01' || h === '#03' || h === '#04') {
+        screen.innerHTML = `<div style="display:grid;place-items:center;height:100vh"><p>тут ниче нету!</p></div>`;
+      } 
+      else if (h === '#02') {
+        screen.innerHTML = `<div style="padding:40px;line-height:1.8"><p>самый тяжёлый элемент, встречающийся в природе сам по себе, названный в честь седьмой планеты. пиши номер в таблице</p></div>`;
+        setTimeout(() => { location.hash = '#01'; }, 50);
+      } 
+      else if (h === '#92') {
+        screen.innerHTML = `
+          <div style="display:grid;place-items:center;height:100vh;color:#0000CC" onclick="playMorse()">
+            <img src="cat.jpg" style="max-width:300px">
+            <p style="font-size:11px;letter-spacing:2px">9 3 21 12</p>
+          </div>`;
+      } 
+      else {
+        screen.innerHTML = `
+          <div style="padding:40px;line-height:1.8">
+            <p>0</p><br>
+            <p><a href="#01" style="color:#FFFFFF;text-decoration:none">01</a></p>
+            <p><a href="#02" style="color:#FFFFFF;text-decoration:none">02</a></p>
+            <p><a href="#03" style="color:#FFFFFF;text-decoration:none">03</a></p>
+            <p><a href="#04" style="color:#FFFFFF;text-decoration:none">04</a></p>
+          </div>`;
+      }
+    }
+
+    window.addEventListener('hashchange', render);
+    render();
   </script>
 </body>
 </html>
